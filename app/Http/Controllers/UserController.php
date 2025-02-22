@@ -44,7 +44,7 @@ class UserController extends Controller
     {
         $validator = Validator::make($request->all(), [
             "nip" => "required|numeric|min:18",
-            "password" => "required|string|min:5",
+            "password" => "required|string|min:8",
         ]);
 
         if ($validator->fails()) return response()->json([
