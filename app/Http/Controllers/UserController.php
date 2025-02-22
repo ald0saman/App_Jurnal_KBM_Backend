@@ -10,7 +10,8 @@ use Validator;
 
 class UserController extends Controller
 {
-    public function __construct() {
+    public function __construct() 
+    {
         $this->middleware("auth:sanctum", ["except" => ["login", "register"]]);
     }
 
@@ -63,9 +64,10 @@ class UserController extends Controller
         ]);
     }
 
-    public function logout(Request $request, User $user) {
+    public function logout(Request $request, User $user) 
+    {
         $request->user()->currentAccessToken("accessToken")->delete();
-        return response()->json(["message" => "User logout success"]);
+        return response()->json(["message" => "User sign out successfully."]);
     }
 
     public function update(Request $request, User $user, $nip) {
