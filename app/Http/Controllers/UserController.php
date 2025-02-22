@@ -14,7 +14,8 @@ class UserController extends Controller
         $this->middleware("auth:sanctum", ["except" => ["login", "register"]]);
     }
 
-    public function register(Request $request, User $user) {
+    public function register(Request $request, User $user) 
+    {
         $validator = Validator::make($request->all(), [
             "nip" => "required|numeric|min:18|unique:users",
             "password" => "required|string|min:8",
@@ -25,7 +26,7 @@ class UserController extends Controller
             "errors" => $validator->errors(),
         ], 422);
 
-        $userData = User::create([
+        $user = User::create([
             "nip" => $request->nip,
             "password" => bcrypt($request->password),
         ]);
@@ -33,33 +34,31 @@ class UserController extends Controller
 
         return response()->json([
             "message" => "User sign up successfully.",
-            "data" => $userData,
+            "data" => $user,
             "accessToken" => $accessToken,
         ]);
     }
 
-    public function login(Request $request, User $user) {
+    public function login(Request $request, User $user) 
+    {
         $validator = Validator::make($request->all(), [
             "nip" => "required|numeric|min:18",
             "password" => "required|string|min:5",
         ]);
 
-        if ($validator->fails()) {
-            return response()->json([
-                "message" => "Invalid field",
-                "errors" => $validator->errors(),
-            ], 422);
-        }
+        if ($validator->fails()) return response()->json([
+            "message" => "Invalid field",
+            "errors" => $validator->errors(),
+        ], 422);
 
-        if (!Auth::attempt($request->only("nip", "password")))
-            return response()->json(["message" => "NIP atau Kata sandi salah!"], 401);
+        if (!Auth::attempt($request->only("nip", "password"))) return response()->json(["message" => "Incorrect nip or password"], 401);
 
         $user = User::where("nip", $request->nip)->first();
         $accessToken = $user->createToken("accessToken")->plainTextToken;
 
         return response()->json([
-            "message" => "User login success",
-            "user" => $user,
+            "message" => "User sign in successfully.",
+            "data" => $user,
             "accessToken" => $accessToken,
         ]);
     }
