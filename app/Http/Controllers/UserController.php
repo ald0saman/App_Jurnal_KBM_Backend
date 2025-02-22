@@ -70,12 +70,13 @@ class UserController extends Controller
         return response()->json(["message" => "User sign out successfully."]);
     }
 
-    public function update(Request $request, User $user, $nip) {
+    public function update(Request $request, User $user, Int $nip) 
+    {
         $validator = Validator::make($request->all(), [
-            "foto_profil" => "nullable|image",
-            "nama" => "nullable|string",
-            "mata_pelajaran" => "nullable|string",
-            "sekolah" => "nullable|string",
+            "foto_profil" => "nullable|image|mimes:jpeg,jpg,png|max:2048",
+            "nama" => "nullable|string|min:3|max:50|regex:/^[A-Za-z\s.,'-]+$/",
+            "mata_pelajaran" => "nullable|string|min:3|max:50|regex:/^[A-Za-z\s.,'-]+$/",
+            "sekolah" => "nullable|string|min:3|max:50|regex:/^[A-Za-z0-9\s.,'-]+$/",
         ]);
 
         if ($validator->fails()) return response()->json([
@@ -84,7 +85,9 @@ class UserController extends Controller
         ], 422);
 
         $user = User::where("nip", $nip)->first();
-        if (!$user) return response()->json(["message" => "User (NIP: $nip) tidak di temukan!"], 404);
+        if (!$user) return response()->json(["message" => "User (NIP: $nip) not found!"], 404);
+
+        $userUpdate = [];
 
         if ($request->hasFile('foto_profil')) 
         {
@@ -93,15 +96,17 @@ class UserController extends Controller
             $fileName = date('Ymd') . '_' . uniqid() . '.' . $extension;
             $file->storeAs('profile-picture', $fileName);
 
-            $user->update(["foto_profil" => $fileName]);
+            $userUpdate["foto_profil"] = $fileName;
         }
-        if ($request->nama) $user->update(["nama" => $request->nama]);
-        if ($request->mata_pelajaran) $user->update(["mata_pelajaran" => $request->mata_pelajaran]);
-        if ($request->sekolah) $user->update(["sekolah" => $request->sekolah]);
+        if ($request->filled("nama")) $userUpdate["nama"] = $request->nama;
+        if ($request->filled("mata_pelajaran")) $userUpdate["mata_pelajaran"] = $request->mata_pelajaran;
+        if ($request->filled("sekolah")) $userUpdate["sekolah"] = $request->sekolah;
+
+        $user->update($userUpdate);
 
         return response()->json([
-            "message" => "User update success",
-            "user" => $user,
+            "message" => "User successfully updated.",
+            "data" => $user,
         ]);
     }
 }
