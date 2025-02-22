@@ -17,25 +17,23 @@ class UserController extends Controller
     public function register(Request $request, User $user) {
         $validator = Validator::make($request->all(), [
             "nip" => "required|numeric|min:18|unique:users",
-            "password" => "required|string|min:5",
+            "password" => "required|string|min:8",
         ]);
 
-        if ($validator->fails()) {
-            return response()->json([
-                "message" => "Invalid field",
-                "errors" => $validator->errors(),
-            ], 422);
-        }
+        if ($validator->fails()) return response()->json([
+            "message" => "Invalid field",
+            "errors" => $validator->errors(),
+        ], 422);
 
-        $user = User::create([
+        $userData = User::create([
             "nip" => $request->nip,
             "password" => bcrypt($request->password),
         ]);
         $accessToken = $user->createToken("accessToken")->plainTextToken;
 
         return response()->json([
-            "message" => "User register success",
-            "user" => $user,
+            "message" => "User sign up successfully.",
+            "data" => $userData,
             "accessToken" => $accessToken,
         ]);
     }
