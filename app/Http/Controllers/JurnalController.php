@@ -126,53 +126,51 @@ class JurnalController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, Jurnal $jurnal, $id)
+    public function update(Request $request, Jurnal $jurnal, Int $id)
     {
         $validator = Validator::make($request->all(), [
-            "nip" => "required|string",
-            "hari_tanggal" => "required|string",
-            "jam_pembelajaran" => "required|string",
-            "kelas" => "required|string",
-            "kehadiran" => "required|string",
-            "uraian_kegiatan" => "required|string",
+            "hari_tanggal" => "nullable|string",
+            "jam_pembelajaran" => "nullable|string",
+            "kelas" => "nullable|string",
+            "kehadiran" => "nullable|string",
+            "uraian_kegiatan" => "nullable|string",
             "materi" => "nullable|string",
             "tujuan_pembelajaran" => "nullable|string",
             "foto_kegiatan" => "nullable|image",
         ]);
 
-        if ($validator->fails()) {
-            return response()->json([
-                "message" => "Invalid field!",
-                "error" => $validator->errors(), 
-            ], 422);
-        }
+        if ($validator->fails()) return response()->json([
+            "message" => "Invalid field",
+            "error" => $validator->errors(), 
+        ], 422);
 
         $jurnal = Jurnal::where("id", $id)->first();
-        if (!$jurnal) return response()->json(["message" => "Jurnal (id: $id) tidak di temukan!"], 404);
+        if (!$jurnal) return response()->json(["message" => "Jurnal (id: $id) not found!"], 404);
 
-        if ($request->hasFile('foto_kegiatan')) {
+        $jurnalUpdate = [];
+
+        if ($request->hasFile('foto_kegiatan')) 
+        {
             $file = $request->file('foto_kegiatan');
             $extension = $file->getClientOriginalExtension();
             @$fileName = date('Ymd') . '_' . uniqid() . '.' . $extension;
             $file->storeAs('activity-photos', $fileName);
 
-            $jurnal->update(["foto_kegiatan" => $fileName]);
+            $jurnalUpdate["foto_kegiatan"] = $fileName;
         }
+        if ($request->filled("hari_tanggal")) $jurnalUpdate["hari_tanggal"] = $request->hari_tanggal;
+        if ($request->filled("jam_pembelajaran")) $jurnalUpdate["jam_pembelajaran"] = $request->jam_pembelajaran;
+        if ($request->filled("kelas")) $jurnalUpdate["kelas"] = $request->kelas;
+        if ($request->filled("kehadiran")) $jurnalUpdate["kehadiran"] = $request->kehadiran;
+        if ($request->filled("uraian_kegiatan")) $jurnalUpdate["uraian_kegiatan"] = $request->uraian_kegiatan;
+        if ($request->filled("materi")) $jurnalUpdate["materi"] = $request->materi;
+        if ($request->filled("tujuan_pembelajaran")) $jurnalUpdate["tujuan_pembelajaran"] = $request->tujuan_pembelajaran;
 
-        $jurnal->update([
-            "nip" => $request->nip,
-            "hari_tanggal" => $request->hari_tanggal,
-            "jam_pembelajaran" => $request->jam_pembelajaran,
-            "kelas" => $request->kelas,
-            "kehadiran" => $request->kehadiran,
-            "uraian_kegiatan" => $request->uraian_kegiatan,
-            "materi" => $request->materi,
-            "tujuan_pembelajaran" => $request->tujuan_pembelajaran,
-        ]);
+        $jurnal->update($jurnalUpdate);
 
         return response()->json([
-            "message" => "Jurnal update success",
-            "jurnal" => $jurnal,
+            "message" => "Jurnal update successfully.",
+            "data" => $jurnal,
         ]);
     }
 
