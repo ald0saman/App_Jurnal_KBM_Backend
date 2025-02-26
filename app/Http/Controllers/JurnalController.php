@@ -11,17 +11,19 @@ use Barryvdh\DomPDF\Facade\Pdf;
 
 class JurnalController extends Controller
 {
-    public function __construct() {
+    public function __construct() 
+    {
         $this->middleware("auth:sanctum", ["except"]);
     }
     
     /**
      * Display a listing of the resource.
      */
-    public function index(Jurnal $jurnal, $nip, $bulan, $tahun)
+    public function index(Jurnal $jurnal, Int $nip, Int $bulan, Int $tahun)
     {
         // Buat instance Carbon dengan tanggal awal bulan
         $tanggal = Carbon::createFromDate($tahun, $bulan, 1);
+
         // Ambil jumlah hari dalam bulan ini
         $jumlahHari = $tanggal->daysInMonth;
     
@@ -30,15 +32,12 @@ class JurnalController extends Controller
         $endDate = Carbon::createFromFormat('Y-m-d', "$tahun-$bulan-$jumlahHari")->endOfDay();
         
         // Query untuk mendapatkan data Jurnal berdasarkan rentang tanggal
-        $jurnal = Jurnal::where("nip", $nip)
-                        ->whereBetween("hari_tanggal", [$startDate, $endDate])
-                        ->orderBy("hari_tanggal", "asc")
-                        ->get();
+        $jurnal = Jurnal::where("nip", $nip)->whereBetween("hari_tanggal", [$startDate, $endDate])->orderBy("hari_tanggal", "asc")->get();
     
         // Mengembalikan respons JSON dengan data Jurnal
         return response()->json([
-            "message" => "Jurnal index success",
-            "jurnal" => $jurnal,
+            "message" => "Jurnal index successfully.",
+            "data" => $jurnal,
         ]);
     }
     
