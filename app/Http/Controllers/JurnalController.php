@@ -104,14 +104,14 @@ class JurnalController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(Jurnal $jurnal, $id)
+    public function show(Jurnal $jurnal, Int $id)
     {
         $jurnal = Jurnal::where("id", $id)->first();
-        if (!$jurnal) return response()->json(["message" => "Jurnal (id: $id) tidak di temukan!"], 404);
+        if (!$jurnal) return response()->json(["message" => "Jurnal (id: $id) not found!"], 404);
 
         return response()->json([
-            "message" => "Jurnal show success",
-            "jurnal" => $jurnal,
+            "message" => "Jurnal show successfully.",
+            "data" => $jurnal,
         ]);
     }
 
