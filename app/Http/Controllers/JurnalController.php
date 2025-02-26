@@ -67,17 +67,16 @@ class JurnalController extends Controller
             "foto_kegiatan" => "required|image",
         ]);
 
-        if ($validator->fails()) {
-            return response()->json([
-                "message" => "Invalid field!",
-                "errors" => $validator->errors(),
-            ], 422);
-        }
+        if ($validator->fails()) return response()->json([
+            "message" => "Invalid field",
+            "errors" => $validator->errors(),
+        ], 422);
         
         $user = User::where("nip", $request->nip)->first();
-        if (!$user) return response()->json(["message" => "NIP ($request->nip) tidak di temukan!"], 404);
+        if (!$user) return response()->json(["message" => "User (NIP: $request->nip) not found!"], 404);
 
-        if ($request->hasFile('foto_kegiatan')) {
+        if ($request->hasFile('foto_kegiatan')) 
+        {
             $file = $request->file('foto_kegiatan');
             $extension = $file->getClientOriginalExtension();
             @$fileName = date('Ymd') . '_' . uniqid() . '.' . $extension;
@@ -97,8 +96,8 @@ class JurnalController extends Controller
         ]);
 
         return response()->json([
-            "message" => "Jurnal store success",
-            "jurnal" => $jurnal,
+            "message" => "Jurnal store successfully.",
+            "data" => $jurnal,
         ]);
     }
 
