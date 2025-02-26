@@ -56,7 +56,6 @@ class JurnalController extends Controller
     public function store(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            "nip" => "required|string",
             "hari_tanggal" => "required|string",
             "jam_pembelajaran" => "required|string",
             "kelas" => "required|string",
@@ -71,9 +70,6 @@ class JurnalController extends Controller
             "message" => "Invalid field",
             "errors" => $validator->errors(),
         ], 422);
-        
-        $user = User::where("nip", $request->nip)->first();
-        if (!$user) return response()->json(["message" => "User (NIP: $request->nip) not found!"], 404);
 
         if ($request->hasFile('foto_kegiatan')) 
         {
@@ -84,7 +80,7 @@ class JurnalController extends Controller
         }
         
         $jurnal = Jurnal::create([
-            "nip" => $request->nip,
+            "nip" => $request->user()->nip,
             "hari_tanggal" => $request->hari_tanggal,
             "jam_pembelajaran" => $request->jam_pembelajaran,
             "kelas" => $request->kelas,
