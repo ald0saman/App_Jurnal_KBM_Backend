@@ -173,14 +173,12 @@ class JurnalController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Jurnal $jurnal, $id)
+    public function destroy(Jurnal $jurnal, Int $id)
     {
         $jurnal = Jurnal::where("id", $id)->delete();
-        if ($jurnal) {
-            return response()->json(["message" => "Jurnal destroy success"]);
-        } else {
-            return response()->json(["message" => "Jurnal (id: $id) tidak di temukan!"], 404);
-        }
+        if (!$jurnal) return response()->json(["message" => "Jurnal (id: $id) not found!"], 404);
+
+        return response()->json(["message" => "Jurnal destroy successfully."]);
     }
 
     /**
